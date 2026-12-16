@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alma Marbella · Decoración · Visores 3D</title>
+<meta name="claude:search" content="Visores 3D de la decoración de un festival: escenario principal, dos zonas VIP y pórtico de acceso. Se elige un proyecto en la portada y se gira el modelo, se encienden o apagan capas por material y se leen las mediciones clave. Fondo oscuro con acento menta; cada tablero de madera lleva su código y medida, con despiece, explosionado, vistas y modo día o noche.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111113">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/estilo.css">
+<style>body.visor .portada{display:none!important} body:not(.visor) .solo-visor{display:none!important} body.embebido #volver{display:none} body.embebido #cab{padding-left:14px}</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js" } }
+</script>
+</head>
+<body>
+<main class="portada">
+  <div class="marca">Colabora Media Group</div>
+  <h1>Alma Marbella <span>· Decoración</span></h1>
+  <p class="sub">Visores 3D de la decoración del festival. Un visor por proyecto, con capas por material, despiece de la madera en tableros de 2440 x 1220 y las mediciones clave.</p>
+
+  <nav class="rejilla">
+    <a class="tarjeta" href="#main">
+      <div><div class="n">01</div><h2>Main stage</h2>
+      <p>Arco de madera de 37,05 m, tres torres, burladeros y torres de PA. Set DJ y set concierto.</p>
+      <div class="grapas">492 grapas <i>set DJ · 472 en set concierto</i></div></div>
+      <div class="ir">Abrir visor</div>
+    </a>
+    <a class="tarjeta" href="#vipg">
+      <div><div class="n">02</div><h2>VIP grande</h2>
+      <p>Grada de 51,75 m de frente y tres hileras, con barra bajo toldo en el frente.</p>
+      <div class="grapas">276 grapas</div></div>
+      <div class="ir">Abrir visor</div>
+    </a>
+    <a class="tarjeta" href="#vipp">
+      <div><div class="n">03</div><h2>VIP pequeña</h2>
+      <p>Grada de 37,26 m de frente y dos hileras, mismo sistema que la grande.</p>
+      <div class="grapas">204 grapas</div></div>
+      <div class="ir">Abrir visor</div>
+    </a>
+    <a class="tarjeta" href="#portico">
+      <div><div class="n">04</div><h2>Pórtico de acceso</h2>
+      <p>20,66 m de ancho, 76 lamas de madera, cuatro bandas LED y el símbolo central de 7,31 m.</p>
+      <div class="grapas">340 grapas</div></div>
+      <div class="ir">Abrir visor</div>
+    </a>
+  </nav>
+
+  <p class="total">Total de grapas de tubo 48: <b>1.312</b> · listón 40 x 40: <b>574 barras de 2,70</b></p>
+
+  <p class="pie">Modelos esquemáticos generados a partir de las medidas de proyecto: sirven para leer proporciones, cotas generales y piezas, no como plano de fabricación.</p>
+</main>
+
+<canvas id="lienzo" class="solo-visor" tabindex="0"></canvas>
+
+<header id="cab" class="ui solo-visor">
+  <a id="volver" href="#inicio">&larr; Volver</a>
+  <div class="t"><small>Alma Marbella · Decoración</small><b id="titulo">&nbsp;</b></div>
+  <div id="ngrapas" hidden></div>
+</header>
+
+<aside id="capas" class="ui solo-visor">
+  <details open>
+    <summary>Capas</summary>
+    <div class="cuerpo">
+      <div id="sets" hidden>
+        <button type="button" data-set="dj" class="on">Set DJ</button>
+        <button type="button" data-set="concierto">Set concierto</button>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </details>
+</aside>
+
+<section id="med" class="ui solo-visor">
+  <details open>
+    <summary>Mediciones</summary>
+    <div class="cuerpo"><ul id="medlista"></ul></div>
+  </details>
+</section>
+
+<nav id="barra" class="ui solo-visor">
+  <button type="button" data-vista="persp" class="on">Perspectiva</button>
+  <button type="button" data-vista="frente">Frente</button>
+  <button type="button" data-vista="planta">Planta</button>
+  <button type="button" data-vista="lateral">Lateral</button>
+  <i></i>
+  <button type="button" id="bNoche">Noche</button>
+  <button type="button" id="bExp">Explosionar</button>
+</nav>
+<div id="tip" class="solo-visor"></div>
+<div id="ayuda" class="ui solo-visor">Arrastra para girar · rueda o pellizco para acercar · pasa el ratón o toca una pieza de madera para ver su código</div>
+<div id="error"></div>
+
+<script type="module">
+const IDS = ['main', 'vipg', 'vipp', 'portico'];
+const actual = location.hash.slice(1);
+if (self !== top) {
+  document.body.classList.add('embebido');
+  document.querySelectorAll('.ui details').forEach(d => d.removeAttribute('open'));
+}
+if (IDS.includes(actual)) {
+  document.body.classList.add('visor');
+  import('./js/app.js');
+}
+// Cada vista arranca de cero: al cambiar de proyecto (o volver) se recarga la página.
+addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (h !== actual && (IDS.includes(h) || IDS.includes(actual))) location.reload();
+});
+</script>
+</body>
+</html>
