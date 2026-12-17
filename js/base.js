@@ -10,11 +10,11 @@ export { crearMateriales } from './texturas.js';
 export const CAPAS = [
   { id: 'layher', nombre: 'Estructura Layher y tarima', color: '#9aa0a6' },
   { id: 'madera', nombre: 'Madera',                    color: '#d8b98a' },
-  { id: 'textil', nombre: 'Textil negro',              color: '#0c0c0d' },
-  { id: 'veg',    nombre: 'Vegetación',                color: '#3f7d3a' },
+  { id: 'textil', nombre: 'Textil negro (por otros)',              color: '#0c0c0d' },
+  { id: 'veg',    nombre: 'Vegetación (por otros)',                color: '#3f7d3a' },
   { id: 'led',    nombre: 'LED y pantallas',           color: '#3aa0ff' },
-  { id: 'beige',  nombre: 'Telas beige y toldo',       color: '#d9c7a3' },
-  { id: 'mob',    nombre: 'Mobiliario y barra',        color: '#8a6f52' },
+  { id: 'beige',  nombre: 'Camuflaje y toldo (por confirmar)',       color: '#d9c7a3' },
+  { id: 'mob',    nombre: 'Mobiliario y barra (por otros)',        color: '#8a6f52' },
   { id: 'ref',    nombre: 'Referencias (por otros)',   color: '#5d636b' },
   { id: 'anc',    nombre: 'Anclajes (grapas tubo 48)', color: '#ffd400' },
   { id: 'cotas',  nombre: 'Cotas',                     color: '#06F4D9', apagada: true },
@@ -242,6 +242,18 @@ export class Kit {
     const o = new THREE.Mesh(g, mat); o.rotation.y = Math.PI / 2; o.position.set(x, 0, 0);
     return this.add(capa, o);
   }
+  // Igual que lona() pero en un plano y = cte (polígono en x / altura)
+  lonaY(capa, mat, pts, y) {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])))), uv = g.attributes.uv, m = mat.userData.mod || 1;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / m, uv.getY(i) / m);
+    const o = new THREE.Mesh(g, mat); o.position.set(0, 0, -y); return this.add(capa, o);
+  }
+  // Escalera lateral: baja hacia fuera en x desde el canto de la grada; paño negro a los dos lados
+  escaleraLat(s, xCanto, largo, y0, y1, z) {
+    const n = Math.round(z / 0.2), xp = s * (xCanto + largo);
+    this.escalera({ x: xp, y: (y0 + y1) / 2, eje: 'x', sent: -s, ancho: y1 - y0 - 0.14, z1: z, n, huella: largo / n });
+    for (const y of [y0 + 0.01, y1 - 0.01]) this.lonaY('textil', this.M.textil, [[s * xCanto, z - 0.35], [xp, 0.18], [xp, 1.15], [s * xCanto, z + 0.94]], y);
+  }
   // Faldón con ligera caída (pliegues) entre dos puntos en planta
   faldon(capa, mat, ax, ay, bx, by, z0, z1, pliegue = 0.035) {
     const L = Math.hypot(bx - ax, by - ay), H = z1 - z0, n = Math.max(2, Math.round(L / 0.14));
@@ -434,7 +446,7 @@ export class Kit {
   // Tablero de 1,62 de alto con el pie en zPie y la cara vista en y (mira al frente).
   // '01' = 4,14 en 4 piezas con la pastilla recortada y pantalla 4,00 x 1,00 detrás · '02' = 2,07 · '03' = 2,12 · '04' = 4,14 liso
   // 'marco' = marco 4,14 x 1,62 con pantalla 4 x 1 dentro
-  burladero(tipo, xc, y, zPie, cod, solo = false) {
+  burladero(tipo, xc, y, zPie, cod, solo = false, lg = [0.36, 1.06, 0.15]) {
     const W = { '01': 4.14, '02': 2.07, '03': 2.12, '04': 4.14, marco: 4.14 }[tipo], H = 1.62, g = 0.018, x0 = xc - W / 2, x1 = xc + W / 2, xj = x0 + 2.44;
     if (tipo === '01') {
       const zc = zPie + 0.82, r = 0.40, cl = xc - 1.5, cr = xc + 1.5, J = 0.002, an = { anc: true, sin: '' };
@@ -452,18 +464,18 @@ export class Kit {
       this.zonasSin.push([xc - 2.03, xc + 2.03, y + 0.019, y + 0.12, zb - 0.02, zt + 0.02]);
     } else this.panelar(cod, x0, x1, y, y + g, zPie, zPie + H, { us: tipo === '04' ? [2.44, 1.70] : [W], vs: [1.22, 0.40] });
     if (solo) this.barandal(x0, x1, y, zPie);
-    if (tipo === '02') this.logo(xc, y, zPie + 0.28, 1.06, 0.15);                                   // LOG-02: 0,84 x 1,06 · extrusión 0,15
-    if (tipo === '04') this.logo(xc, y, zPie + 0.28, 1.06, 0.15);
+    if (tipo === '02' || tipo === '04') this.logo(xc, y, zPie + lg[0], lg[1], lg[2]);               // VIP: 0,84 x 1,06 · escenario: 0,63 x 0,79
     return W;
   }
-  // Fila de burladeros centrada en x = 0, con jardinera y vegetación en la coronación
-  filaBurladeros(tipos, y, zPie, pref = 'BUR') {
-    const an = { '01': 4.14, '02': 2.07, '03': 2.12, '04': 4.14 }, total = tipos.reduce((a, t) => a + an[t], 0), cnt = {}; let x = -total / 2;
-    for (const t of tipos) { cnt[t] = (cnt[t] || 0) + 1; this.burladero(t, x + an[t] / 2, y, zPie, `${pref}-${t} nº ${cnt[t]}`); x += an[t]; }
-    this.barandal(-total / 2, total / 2, y, zPie);
-    const zc = zPie + 1.62;
-    for (const [a, b] of tramos(-total / 2, total / 2, PASO)) this.ibox('jard', 'veg', this.M.jardinera, a + .01, b - .01, y + 0.02, y + 0.30, zc - 0.02, zc + 0.16);
-    this.vegCorrida(-total / 2, total / 2, y + 0.16, zc + 0.14);
+  // Fila de burladeros centrada en x = 0, con jardinera y vegetación en la coronación. zPie: una cota o una por pieza
+  filaBurladeros(tipos, y, zPie, pref = 'BUR', lg) {
+    const an = { '01': 4.14, '02': 2.07, '03': 2.12, '04': 4.14 }, total = tipos.reduce((a, t) => a + an[t], 0), cnt = {}, zs = tipos.map((_, i) => Array.isArray(zPie) ? zPie[i] : zPie), gr = []; let x = -total / 2;
+    tipos.forEach((t, i) => { cnt[t] = (cnt[t] || 0) + 1; this.burladero(t, x + an[t] / 2, y, zs[i], `${pref}-${t} nº ${cnt[t]}`, false, lg);
+      const g = gr[gr.length - 1]; if (g && g.z === zs[i]) g.b = x + an[t]; else gr.push({ a: x, b: x + an[t], z: zs[i] }); x += an[t]; });
+    for (const g of gr) { const zc = g.z + 1.62;
+      this.barandal(g.a, g.b, y, g.z);
+      for (const [a, b] of tramos(g.a, g.b, PASO)) this.ibox('jard', 'veg', this.M.jardinera, a + .01, b - .01, y + 0.02, y + 0.30, zc - 0.02, zc + 0.16);
+      this.vegCorrida(g.a, g.b, y + 0.16, zc + 0.14); }
     this.suma('mlVeg', total);
     return total;
   }

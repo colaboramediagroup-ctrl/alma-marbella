@@ -8,17 +8,17 @@ import { construirPortico } from './portico.js';
 const PROYECTOS = {
   main: {
     titulo: 'Main stage', sets: true, construir: (k, set) => construirMain(k, set),
-    med: [['Layher', '39,52 x 22,68 m'], ['Marco del arco', '37,05 m · 20 dovelas'], ['Madera (proyecto)', '513 m²'], ['Textil negro', '1.676 m²'],
+    med: [['Layher', '39,52 x 22,68 m'], ['Marco del arco', '37,05 m · 20 dovelas'], ['Madera (proyecto)', '513 m²'], ['Escaleras', '3 por lado · +1,89 / +2,39 / +2,89'],
       ['Vegetación', '94 m²'], ['Cordón LED', '178 ml'], ['Microperforado', '26.299 agujeros']],
   },
   vipg: {
     titulo: 'VIP grande', construir: k => construirVip(k, VIP_G),
-    med: [['Frente / fondo', '51,75 x 12,42 m'], ['Madera (proyecto)', '188 m²'], ['Fundas negras', '118 uds · 523 m²'], ['Tela beige', '208 m²'],
+    med: [['Frente / fondo', '51,75 x 12,42 m'], ['Madera (proyecto)', '188 m²'], ['Escaleras', '2 en testeros · 2 traseras'], ['Torres traseras', '3 · camuflaje + pantalla 3 x 5'],
       ['Toldo', '100 m² · 25 uds'], ['Vegetación', '51,75 ml'], ['Sofás / escalas', '55 · 6 x 4 wash']],
   },
   vipp: {
     titulo: 'VIP pequeña', construir: k => construirVip(k, VIP_P),
-    med: [['Frente / fondo', '37,26 x 8,28 m'], ['Madera (proyecto)', '143 m²'], ['Fundas negras', '62 uds · 296 m²'], ['Tela beige', '145 m²'],
+    med: [['Frente / fondo', '37,26 x 8,28 m'], ['Madera (proyecto)', '143 m²'], ['Escaleras', '2 en testeros · 1 trasera'], ['Torres traseras', '2 · camuflaje + pantalla 3 x 5'],
       ['Toldo', '72 m² · 18 uds'], ['Vegetación', '37,26 ml'], ['Sofás / escalas', '12 · 4 x 4 wash']],
   },
   portico: {

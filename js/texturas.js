@@ -112,11 +112,12 @@ function fenolica(seed) {           // plataforma de tarima: una por tesela, con
   return tex(c, { rep: false });
 }
 
-function camuflaje(seed) {
+function camuflaje(seed, tela = false) {
   const R = rnd(seed), N = 512, [c, g] = lienzo(N, N), tonos = ['#8a7350', '#c2ab84', '#6f5c3e', '#b59b72', '#93805c', '#a58a5e'];
   g.fillStyle = '#a8906a'; g.fillRect(0, 0, N, N);
   motas(g, N, 260, R, (x, y) => { g.fillStyle = tonos[Math.floor(R() * 6)]; g.beginPath(); g.ellipse(x, y, 10 + R() * 40, 6 + R() * 20, R() * 3, 0, 7); g.fill(); });
   g.strokeStyle = 'rgba(60,48,30,.45)'; g.lineWidth = 1; for (let i = 0; i < N; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, N); g.moveTo(0, i); g.lineTo(N, i); g.stroke(); }
+  if (tela) return tex(c);                                       // tela impresa: opaca y en tesela
   g.globalCompositeOperation = 'destination-out';
   motas(g, N, 300, R, (x, y) => { g.beginPath(); g.ellipse(x, y, 3 + R() * 12, 2 + R() * 7, R() * 3, 0, 7); g.fill(); });
   g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#6b5a3c'; g.lineWidth = 8; g.strokeRect(4, 4, N - 8, N - 8);
@@ -182,7 +183,7 @@ void main(){
 
 export function crearMateriales() {
   const std = o => new THREE.MeshStandardMaterial(o);
-  const tm = madera(1024, { h: 34, s: 46, l: 69, dl: 9, g: '110,72,34', luz: '255,238,205', junta: 'rgba(84,56,26,.85)', nudos: .55, k: 1, rug: .62 }, 7);
+  const tm = madera(1024, { h: 27, s: 36, l: 62, dl: 7, g: '104,62,36', luz: '250,224,194', junta: 'rgba(78,40,24,.85)', nudos: 0, k: 1.25, rug: .62 }, 7)   /* okume: rosado, veta marcada, sin nudos */;
   const tq = madera(512, { h: 22, s: 16, l: 11, dl: 5, g: '0,0,0', luz: '120,105,95', junta: 'rgba(0,0,0,.95)', nudos: .3, k: .8, rug: .45 }, 19);
   const tp = perforado(3), to = oxido(4);
   const tMolleton = tex(tejido('#0c0c0d', '64,64,70', .20, 21)), tBeige = tex(tejido('#d6c3a0', '120,98,66', .16, 22));
@@ -198,10 +199,11 @@ export function crearMateriales() {
 
   return {
     madera: maderaM, quemada, perf, oxido: oxidoM, tabla, textil, beige, led,
-    liston: std({ color: 0xcfae7c, roughness: .9 }),
+    liston: std({ color: 0xc4976f, roughness: .9 }),
     funda: std({ map: funda(23), roughness: 1 }),
     fenolica: std({ map: fenolica(24), roughness: .8 }),
     toldo: std({ map: camuflaje(25), transparent: true, alphaTest: .35, roughness: 1, side: THREE.DoubleSide }),
+    camo: (() => { const m = std({ map: camuflaje(27, true), roughness: 1, side: THREE.DoubleSide }); m.userData.mod = 3; return m; })(),
     galva: std({ color: 0xb4b9bf, roughness: .5, metalness: .35 }),
     rotulo: new THREE.MeshBasicMaterial({ map: rotulo(), side: THREE.DoubleSide }),
     gancho: std({ color: 0xb0b5ba, roughness: .45, metalness: .5, side: THREE.DoubleSide }),
