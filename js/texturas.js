@@ -212,6 +212,7 @@ export function crearMateriales() {
     ambar: new THREE.MeshBasicMaterial({ color: 0xffb040, toneMapped: false }),
     barra: new THREE.MeshBasicMaterial({ color: 0xcfe6ff, toneMapped: false }),
     foco: new THREE.MeshBasicMaterial({ color: 0xfff0d0, toneMapped: false }),
+    ranura: std({ color: 0x7a5236, roughness: 1 }),
     negro: std({ color: 0x141416, roughness: .7, metalness: .2 }),
     gris: std({ color: 0x5d636b, roughness: .8 }),
     sofa: std({ color: 0xcdbb9a, roughness: 1 }),

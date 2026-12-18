@@ -184,7 +184,7 @@ export class Kit {
     mesh.position.set(0, 0, -(o.y || 0) - g);
     const nn = o.n || [0, -1, 0], [a, b] = o.nominal || cajaMin(pts);
     const oo = { ...o, _ex: { t: 'poli', pts, huecos: o.huecos || [], y: o.y || 0, g }, _sin: o.sin || 'bastidor propio', _area: areaPoli(pts) };
-    if (o.anc) { const xs = pts.map(q => q[0]), zs = pts.map(q => q[1]); oo._anc = { pl: 'y', p: (o.y || 0) + g, s: 1, u0: Math.min(...xs), u1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; }
+    if (o.anc) { const xs = pts.map(q => q[0]), zs = pts.map(q => q[1]); const sd = o.anc.s ?? 1; oo._anc = { pl: 'y', p: sd > 0 ? (o.y || 0) + g : (o.y || 0), s: sd, u0: Math.min(...xs), u1: Math.max(...xs), z0: o.anc.z0 ?? Math.min(...zs), z1: o.anc.z1 ?? Math.max(...zs) }; }
     return this._registra(mesh, code, a, b, g, oo, new THREE.Vector3(nn[0], nn[2], -nn[1]));
   }
 

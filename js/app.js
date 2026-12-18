@@ -23,7 +23,7 @@ const PROYECTOS = {
   },
   portico: {
     titulo: 'Pórtico de acceso', construir: k => construirPortico(k),
-    med: [['Ancho / fondo', '20,66 x 3,05 m'], ['Pasos libres', '2 x 5,98 m · h 3,15'], ['LED (por otros)', '36 m² · 4 bandas'], ['Símbolo', '5,79 x 7,31 m · dos caras']],
+    med: [['Ancho / fondo', '20,66 x 3,05 m'], ['Pasos libres', '2 x 5,98 m · h 3,15'], ['Frente', 'Tablero fresado a CNC, sin cajones'], ['Cumbrera', 'Vértice a +7,20 · extremos +5,40'], ['Cubierta', 'Molton negro M1 · 55 m²'], ['Ventanas en óvalo', '4 de 5,80 x 1,30 · +3,60 a +4,90'], ['LED (por otros)', '36 m² · 4 pantallas de 6,00 x 1,50'], ['Símbolo', '5,79 x 7,31 m · dos caras']],
   },
 };
 // direcciones de vista en ejes three (X ancho, Y altura, Z hacia el público)
